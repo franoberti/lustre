@@ -45,8 +45,12 @@ orbitan la cámara. No hay guardado de progreso entre sesiones todavía.
   sucia/limpia según una máscara pintada en un canvas 2D usado como textura
   dinámica.
 - Una sola herramienta de limpieza (paño/cepillo) por ahora.
-- Sin sonido, sin múltiples objetos, sin sistema de guardado — declarado
-  explícitamente como próximos pasos, no implementado en esta versión.
+- Audio: sonido de frotado (mientras se limpia), click de UI y un
+  arpegio al restaurar — todo sintetizado con Web Audio API (sin archivos
+  de audio), mismo criterio "procedural primero" que texturas/geometría.
+  Botón de silenciar siempre visible (esquina superior derecha).
+- Sin múltiples objetos ni sistema de guardado — declarado explícitamente
+  como próximos pasos, no implementado en esta versión.
 - Reemplazo futuro planeado: modelos `.glb` reales de fuentes CC0 (Poly
   Haven, Kenney.nl) cargados con `useGLTF` de drei, en lugar de la geometría
   procedural.

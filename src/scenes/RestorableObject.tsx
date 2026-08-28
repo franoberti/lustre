@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 import type { ThreeEvent } from '@react-three/fiber'
+import { startScrubbing, stopScrubbing } from '../audio/audioEngine'
 import '../shaders/cleaningMaterial'
 import { useGameStore } from '../state/useGameStore'
 import { createCleanTexture, createDirtyTexture } from './proceduralTextures'
@@ -37,6 +38,7 @@ export function RestorableObject() {
         // Llegó un segundo dedo mientras se limpiaba: corta el trazo y le
         // cede el gesto a OrbitControls (orbitar/zoom con dos dedos).
         isPainting.current = false
+        stopScrubbing()
       }
       activeTouchIds.current.add(event.pointerId)
     }
@@ -66,6 +68,7 @@ export function RestorableObject() {
     event.stopPropagation()
     ;(event.target as Element).setPointerCapture(event.pointerId)
     isPainting.current = true
+    startScrubbing()
     if (event.uv) beginStroke(event.uv.x, event.uv.y)
   }
 
@@ -77,7 +80,17 @@ export function RestorableObject() {
 
   const handlePointerUp = (event: ThreeEvent<PointerEvent>) => {
     isPainting.current = false
+    stopScrubbing()
     ;(event.target as Element).releasePointerCapture(event.pointerId)
+  }
+
+  // El navegador puede cancelar el puntero a mitad de un trazo (el sistema
+  // se lo lleva para un gesto propio, la pestaña pierde foco, etc.) — sin
+  // este handler, isPainting quedaba trabado en true y el sonido de
+  // frotado no paraba nunca.
+  const handlePointerCancel = () => {
+    isPainting.current = false
+    stopScrubbing()
   }
 
   return (
@@ -88,6 +101,7 @@ export function RestorableObject() {
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerCancel}
         position={[0, 0.5, 0]}
       >
         <sphereGeometry args={[0.6, 64, 64]} />

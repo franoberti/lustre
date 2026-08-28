@@ -1,4 +1,5 @@
 import { AnimatePresence, MotionConfig } from 'framer-motion'
+import { MuteToggle } from './components/ui/MuteToggle'
 import { ProgressHud } from './components/ui/ProgressHud'
 import { RestoredScreen } from './components/ui/RestoredScreen'
 import { StartScreen } from './components/ui/StartScreen'
@@ -15,6 +16,7 @@ function App() {
     <MotionConfig reducedMotion="user">
       <div className="relative h-screen w-screen overflow-hidden bg-ember-950">
         <Experience />
+        <MuteToggle />
 
         <AnimatePresence>{screen === 'playing' && <ProgressHud key="hud" />}</AnimatePresence>
 

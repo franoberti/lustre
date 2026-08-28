@@ -1,9 +1,15 @@
 import { motion } from 'framer-motion'
+import { playClick } from '../../audio/audioEngine'
 import { useGameStore } from '../../state/useGameStore'
 
 export function ProgressHud() {
   const progress = useGameStore((state) => state.progress)
   const restartObject = useGameStore((state) => state.restartObject)
+
+  const handleRestart = () => {
+    playClick()
+    restartObject()
+  }
 
   return (
     <motion.div
@@ -27,7 +33,7 @@ export function ProgressHud() {
           </span>
           <button
             type="button"
-            onClick={restartObject}
+            onClick={handleRestart}
             className="-m-2 rounded p-2 text-xs text-ember-200/80 underline-offset-2 outline-none transition hover:text-ember-100 hover:underline focus-visible:ring-2 focus-visible:ring-ember-300"
           >
             reiniciar

@@ -1,8 +1,14 @@
 import { motion } from 'framer-motion'
+import { playClick } from '../../audio/audioEngine'
 import { useGameStore } from '../../state/useGameStore'
 
 export function StartScreen() {
   const startGame = useGameStore((state) => state.startGame)
+
+  const handleStart = () => {
+    playClick()
+    startGame()
+  }
 
   return (
     <motion.div
@@ -30,7 +36,7 @@ export function StartScreen() {
       </motion.p>
       <motion.button
         type="button"
-        onClick={startGame}
+        onClick={handleStart}
         className="min-h-11 rounded-full bg-ember-700 px-8 py-3 text-base font-medium text-ember-50 shadow-lg shadow-ember-900/40 transition outline-none hover:bg-ember-650 focus-visible:ring-2 focus-visible:ring-ember-300 focus-visible:ring-offset-2 focus-visible:ring-offset-ember-950"
         initial={{ y: 12, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
