@@ -31,11 +31,11 @@ medio hacer.
 
 ## Operating Context
 
-Se juega en el navegador de escritorio, sin login ni backend. Interacción
-con mouse: click izquierdo + arrastrar limpia la superficie del objeto
-(raycasting sobre una máscara pintada en tiempo real), click derecho +
-arrastrar orbita la cámara. No hay guardado de progreso entre sesiones
-todavía.
+Se juega en el navegador de escritorio o mobile, sin login ni backend.
+Interacción: click izquierdo (mouse) o un dedo (touch) + arrastrar limpia
+la superficie del objeto (raycasting sobre una máscara pintada en tiempo
+real); click derecho (mouse) o dos dedos (touch, con pellizco para zoom)
+orbitan la cámara. No hay guardado de progreso entre sesiones todavía.
 
 ## Capabilities and Constraints
 
@@ -74,7 +74,10 @@ restrictiva.
 
 ## Accessibility & Inclusion
 
-No se estableció ningún requisito específico todavía. Nota abierta: la
-limpieza depende de distinguir click izquierdo/derecho del mouse, lo cual
-no es accesible para trackpad/touch ni para lectores de pantalla —
-pendiente de revisar en una futura pasada.
+Soporte táctil agregado (un dedo limpia, dos dedos orbitan/zoom;
+`touch-action: none` evita que el navegador interprete el gesto como
+scroll o zoom de página). No verificado en dispositivo real ni en un
+viewport angosto — el entorno de desarrollo no pudo simular eso, así que
+falta una pasada de prueba manual en un teléfono real. Pendiente aparte:
+no hay soporte de teclado/lector de pantalla para la mecánica de limpieza
+en sí (solo para los botones de UI, que sí tienen foco visible).

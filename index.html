@@ -1,8 +1,14 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- maximum-scale/user-scalable=no: el pellizco de dos dedos controla la
+         cámara 3D (ver OrbitControls en Experience.tsx), no debe hacer zoom
+         de la página. -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
     <title>Lustre</title>
   </head>
   <body>

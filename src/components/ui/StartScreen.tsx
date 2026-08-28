@@ -13,7 +13,7 @@ export function StartScreen() {
       transition={{ duration: 0.5 }}
     >
       <motion.h1
-        className="font-display text-6xl font-medium tracking-tight text-ember-100"
+        className="font-display text-5xl font-medium tracking-tight text-ember-100 sm:text-6xl"
         initial={{ y: 16, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 0.15, duration: 0.5 }}
@@ -31,7 +31,7 @@ export function StartScreen() {
       <motion.button
         type="button"
         onClick={startGame}
-        className="rounded-full bg-ember-700 px-8 py-3 text-base font-medium text-ember-50 shadow-lg shadow-ember-900/40 transition outline-none hover:bg-ember-650 focus-visible:ring-2 focus-visible:ring-ember-300 focus-visible:ring-offset-2 focus-visible:ring-offset-ember-950"
+        className="min-h-11 rounded-full bg-ember-700 px-8 py-3 text-base font-medium text-ember-50 shadow-lg shadow-ember-900/40 transition outline-none hover:bg-ember-650 focus-visible:ring-2 focus-visible:ring-ember-300 focus-visible:ring-offset-2 focus-visible:ring-offset-ember-950"
         initial={{ y: 12, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 0.45, duration: 0.5 }}

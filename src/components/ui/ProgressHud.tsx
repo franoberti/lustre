@@ -28,7 +28,7 @@ export function ProgressHud() {
           <button
             type="button"
             onClick={restartObject}
-            className="-m-1 rounded p-1 text-xs text-ember-200/80 underline-offset-2 outline-none transition hover:text-ember-100 hover:underline focus-visible:ring-2 focus-visible:ring-ember-300"
+            className="-m-2 rounded p-2 text-xs text-ember-200/80 underline-offset-2 outline-none transition hover:text-ember-100 hover:underline focus-visible:ring-2 focus-visible:ring-ember-300"
           >
             reiniciar
           </button>

@@ -25,7 +25,7 @@ export function RestoredScreen() {
         <motion.button
           type="button"
           onClick={restartObject}
-          className="mt-2 rounded-full bg-ember-700 px-6 py-2.5 text-sm font-medium text-ember-50 transition outline-none hover:bg-ember-650 focus-visible:ring-2 focus-visible:ring-ember-300 focus-visible:ring-offset-2 focus-visible:ring-offset-ember-900"
+          className="mt-2 min-h-11 rounded-full bg-ember-700 px-6 py-3 text-sm font-medium text-ember-50 transition outline-none hover:bg-ember-650 focus-visible:ring-2 focus-visible:ring-ember-300 focus-visible:ring-offset-2 focus-visible:ring-offset-ember-900"
           whileHover={{ scale: 1.04 }}
           whileTap={{ scale: 0.97 }}
         >

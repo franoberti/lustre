@@ -197,6 +197,8 @@ no agregar un segundo elemento flotante en pantalla.
   blur decorativo) — es la anti-referencia explícita del proyecto.
 - **Don't** agregar una segunda familia tipográfica sans (ni Inter,
   system-ui como family principal, etc.) — rompe la firma cálida/redondeada.
-- **Don't** dar por sentado que el layout funciona en mobile/touch: no fue
-  probado y la mecánica de limpieza depende de click izquierdo/derecho
-  diferenciados, que no existen en touch (ver PRODUCT.md, Accesibilidad).
+- **Don't** dar por sentado que el layout mobile ya está validado: el
+  mapeo táctil (un dedo limpia, dos dedos orbitan) está implementado con
+  el mismo razonamiento que el de mouse, pero no se pudo probar en
+  dispositivo real ni en viewport angosto (ver PRODUCT.md, Accesibilidad)
+  — confirmarlo en un teléfono antes de darlo por cerrado.

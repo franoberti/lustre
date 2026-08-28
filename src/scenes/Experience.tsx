@@ -34,8 +34,9 @@ export function Experience() {
         <meshStandardMaterial color="#3a2f28" roughness={0.9} />
       </mesh>
 
-      {/* Click izquierdo queda libre para la herramienta de limpieza;
-          la cámara orbita con click derecho o con gesto táctil. */}
+      {/* Click izquierdo / un dedo quedan libres para la herramienta de
+          limpieza; la cámara orbita con click derecho (mouse) o con dos
+          dedos (touch, que también permite pellizcar para hacer zoom). */}
       <OrbitControls
         target={OBJECT_TARGET}
         enablePan={false}
@@ -46,6 +47,9 @@ export function Experience() {
         mouseButtons={{
           MIDDLE: THREE.MOUSE.DOLLY,
           RIGHT: THREE.MOUSE.ROTATE,
+        }}
+        touches={{
+          TWO: THREE.TOUCH.DOLLY_ROTATE,
         }}
       />
     </Canvas>

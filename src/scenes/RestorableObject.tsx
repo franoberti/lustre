@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import type { ThreeEvent } from '@react-three/fiber'
 import '../shaders/cleaningMaterial'
 import { useGameStore } from '../state/useGameStore'
@@ -20,13 +20,46 @@ const ACCENT_COLOR = '#9c7a3f'
 export function RestorableObject() {
   const setProgress = useGameStore((state) => state.setProgress)
   const isPainting = useRef(false)
+  // Dedos touch activos en toda la página (no solo sobre el mesh), para
+  // distinguir "un dedo limpiando" de "dos dedos orbitando la cámara".
+  const activeTouchIds = useRef<Set<number>>(new Set())
 
   const dirtyTexture = useMemo(() => createDirtyTexture(), [])
   const cleanTexture = useMemo(() => createCleanTexture(), [])
   const { maskTexture, paintAt } = useCleaningMask(setProgress)
 
+  useEffect(() => {
+    // Escucha a nivel window (no solo el mesh) porque el segundo dedo de un
+    // gesto de orbitar puede caer en cualquier parte de la pantalla.
+    const onWindowPointerDown = (event: PointerEvent) => {
+      if (event.pointerType !== 'touch') return
+      if (activeTouchIds.current.size > 0 && isPainting.current) {
+        // Llegó un segundo dedo mientras se limpiaba: corta el trazo y le
+        // cede el gesto a OrbitControls (orbitar/zoom con dos dedos).
+        isPainting.current = false
+      }
+      activeTouchIds.current.add(event.pointerId)
+    }
+    const onWindowPointerEnd = (event: PointerEvent) => {
+      if (event.pointerType !== 'touch') return
+      activeTouchIds.current.delete(event.pointerId)
+    }
+    window.addEventListener('pointerdown', onWindowPointerDown)
+    window.addEventListener('pointerup', onWindowPointerEnd)
+    window.addEventListener('pointercancel', onWindowPointerEnd)
+    return () => {
+      window.removeEventListener('pointerdown', onWindowPointerDown)
+      window.removeEventListener('pointerup', onWindowPointerEnd)
+      window.removeEventListener('pointercancel', onWindowPointerEnd)
+    }
+  }, [])
+
   const handlePointerDown = (event: ThreeEvent<PointerEvent>) => {
     if (useGameStore.getState().screen !== 'playing') return
+    // El listener de window para este mismo touch todavía no corrió (el
+    // mesh está más adentro en el árbol y recibe el evento primero), así
+    // que un size > 0 acá significa "ya había otro dedo antes que este".
+    if (event.pointerType === 'touch' && activeTouchIds.current.size > 0) return
     event.stopPropagation()
     ;(event.target as Element).setPointerCapture(event.pointerId)
     isPainting.current = true
