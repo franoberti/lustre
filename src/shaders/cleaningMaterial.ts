@@ -75,7 +75,7 @@ const fragmentShader = /* glsl */ `
     float heightV = dot(texture2D(uDirtyMap, vUv + vec2(0.0, DIRTY_MAP_TEXEL)).rgb, vec3(0.299, 0.587, 0.114));
     float dHdu = heightU - heightCenter;
     float dHdv = heightV - heightCenter;
-    float bumpStrength = mix(3.0, 0.3, mask);
+    float bumpStrength = mix(9.0, 0.5, mask);
 
     vec3 T = normalize(vWorldTangent);
     vec3 B = normalize(vWorldBitangent);
@@ -106,6 +106,14 @@ const fragmentShader = /* glsl */ `
     // Fresnel: un borde de luz sutil solo donde ya está limpio (mask alto).
     float fresnel = pow(1.0 - max(dot(normal, viewDir), 0.0), 3.0);
     lit += fresnel * mask * 0.12 * vec3(1.0, 0.9, 0.75);
+
+    // Sin este clamp, especular+fresnel pueden sumar muy por encima de 1.0
+    // en los highlights — el post-procesado de bloom (ver Experience.tsx)
+    // lee esos picos sin techo y los esparce como un lavado parejo sobre
+    // todo el objeto, tapando el relieve y aplanando el contraste
+    // sucio/limpio. 1.6 deja algo de margen HDR para que el highlight siga
+    // destacando sin permitir que se dispare sin control.
+    lit = clamp(lit, 0.0, 1.6);
 
     gl_FragColor = vec4(lit, 1.0);
   }

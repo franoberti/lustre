@@ -87,12 +87,13 @@ export function Experience() {
         }}
       />
 
-      {/* Bloom con umbral alto: solo agarra los highlights especulares del
-          metal ya limpio (ver cleaningMaterial.ts), no la escena entera —
-          si no, cualquier superficie clara "brilla" y se pierde el efecto
-          de "esto ya está pulido" que se busca. */}
+      {/* Bloom con umbral alto y radio angosto: solo agarra los highlights
+          especulares puntuales del metal ya limpio (ver cleaningMaterial.ts).
+          La primera versión (threshold 0.82, intensity 0.5, mipmapBlur) se
+          esparcía como un lavado sobre todo el objeto y tapaba el relieve —
+          mipmapBlur da un halo ancho, exactamente lo que no queremos acá. */}
       <EffectComposer>
-        <Bloom luminanceThreshold={0.82} luminanceSmoothing={0.25} intensity={0.5} mipmapBlur />
+        <Bloom luminanceThreshold={0.95} luminanceSmoothing={0.15} intensity={0.25} mipmapBlur={false} />
       </EffectComposer>
     </Canvas>
   )

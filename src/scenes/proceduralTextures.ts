@@ -64,20 +64,27 @@ function lerp(a: number, b: number, t: number) {
 }
 
 // Vetas de chorreado (agua/óxido escurriendo), vende la idea de suciedad
-// acumulada con el tiempo en vez de "pintada pareja".
+// acumulada con el tiempo en vez de "pintada pareja". La primera versión
+// eran rectángulos de bordes duros — se leían como rayas sueltas encima
+// de la mugre, no como parte de ella. Ahora son más anchas, bien
+// desenfocadas (ctx.filter blur) y menos opacas, para que se fundan con
+// el ruido de fondo en vez de destacar como una línea.
 function drawDripStains(ctx: CanvasRenderingContext2D, size: number) {
-  const count = 4 + Math.floor(Math.random() * 4)
+  ctx.save()
+  ctx.filter = `blur(${Math.round(size * 0.012)}px)`
+  const count = 3 + Math.floor(Math.random() * 3)
   for (let i = 0; i < count; i++) {
     const x = Math.random() * size
-    const startY = Math.random() * size * 0.5
-    const length = size * (0.25 + Math.random() * 0.4)
-    const width = size * (0.008 + Math.random() * 0.018)
+    const startY = Math.random() * size * 0.45
+    const length = size * (0.2 + Math.random() * 0.35)
+    const width = size * (0.02 + Math.random() * 0.025)
     const gradient = ctx.createLinearGradient(x, startY, x, startY + length)
-    gradient.addColorStop(0, 'rgba(18, 13, 9, 0.28)')
+    gradient.addColorStop(0, 'rgba(18, 13, 9, 0.16)')
     gradient.addColorStop(1, 'rgba(18, 13, 9, 0)')
     ctx.fillStyle = gradient
     ctx.fillRect(x - width / 2, startY, width, length)
   }
+  ctx.restore()
 }
 
 function speckle(
