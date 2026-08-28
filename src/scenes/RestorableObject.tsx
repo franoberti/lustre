@@ -56,6 +56,9 @@ export function RestorableObject() {
 
   const handlePointerDown = (event: ThreeEvent<PointerEvent>) => {
     if (useGameStore.getState().screen !== 'playing') return
+    // Con mouse, solo el botón izquierdo (button === 0) limpia — el derecho
+    // y el del medio quedan reservados para OrbitControls (orbitar/zoom).
+    if (event.pointerType === 'mouse' && event.button !== 0) return
     // El listener de window para este mismo touch todavía no corrió (el
     // mesh está más adentro en el árbol y recibe el evento primero), así
     // que un size > 0 acá significa "ya había otro dedo antes que este".
