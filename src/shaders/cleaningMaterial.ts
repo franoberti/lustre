@@ -60,8 +60,16 @@ const fragmentShader = /* glsl */ `
 
   void main() {
     float mask = texture2D(uMaskMap, vUv).r;
-    vec3 dirty = texture2D(uDirtyMap, vUv).rgb;
-    vec3 clean = texture2D(uCleanMap, vUv).rgb;
+    // Las texturas se generan con canvas 2D (colores ya "de pantalla",
+    // sRGB), pero desde que hay postprocesado (EffectComposer/Bloom en
+    // Experience.tsx) toda la escena pasa por una conversión final de
+    // lineal a sRGB antes de mostrarse — los materiales estándar de three
+    // ya cuentan con eso, este shader custom no. Sin decodificar acá, el
+    // color pasa por esa curva de gamma DOS veces y sale aclarado y
+    // desaturado. Se decodifica a lineal al muestrear (aproximado con
+    // pow 2.2) para que la única conversión a sRGB sea la del final.
+    vec3 dirty = pow(texture2D(uDirtyMap, vUv).rgb, vec3(2.2));
+    vec3 clean = pow(texture2D(uCleanMap, vUv).rgb, vec3(2.2));
     vec3 base = mix(dirty, clean, mask);
 
     // Relieve: se deriva de la propia textura sucia (más oscuro = más
