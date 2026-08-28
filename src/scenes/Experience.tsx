@@ -1,4 +1,4 @@
-import { OrbitControls } from '@react-three/drei'
+import { Environment, Lightformer, OrbitControls } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
 import { Bloom, EffectComposer } from '@react-three/postprocessing'
 import * as THREE from 'three'
@@ -27,6 +27,39 @@ export function Experience() {
         shadow-mapSize={[1024, 1024]}
       />
       <pointLight position={[-2, 1, -1.5]} intensity={0.35} color="#ffb37a" />
+
+      {/* Entorno sintético (Lightformers generados en código, sin archivo
+          .hdr externo — mismo criterio "procedural primero" que el resto
+          del proyecto) para que la guarnición metálica (asa, pico, base)
+          tenga reflejos reales en vez de solo responder a las luces
+          directas. No afecta el shader custom del cuerpo, que no muestrea
+          el entorno — solo a los meshStandardMaterial de las piezas fijas. */}
+      <Environment resolution={256} environmentIntensity={0.6}>
+        <Lightformer
+          form="rect"
+          color="#ffb877"
+          intensity={2.2}
+          position={[3, 4, -2]}
+          scale={[6, 4, 1]}
+          target={[0, 0.5, 0]}
+        />
+        <Lightformer
+          form="rect"
+          color="#7a90a8"
+          intensity={0.5}
+          position={[-4, 2, 3]}
+          scale={[5, 3, 1]}
+          target={[0, 0.5, 0]}
+        />
+        <Lightformer
+          form="ring"
+          color="#ffe3b8"
+          intensity={1.1}
+          position={[0, 3.5, 2.5]}
+          scale={2.5}
+          target={[0, 0.5, 0]}
+        />
+      </Environment>
 
       <RestorableObject key={objectKey} />
 
