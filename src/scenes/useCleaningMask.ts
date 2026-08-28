@@ -23,6 +23,50 @@ const REACHABLE_V_MAX = 0.68
 const SAMPLE_SOURCE_Y = Math.round((1 - REACHABLE_V_MAX) * MASK_SIZE)
 const SAMPLE_SOURCE_HEIGHT = Math.round((REACHABLE_V_MAX - REACHABLE_V_MIN) * MASK_SIZE)
 
+// Tamaño del canvas donde se precalcula el "dab" (la estampa del paño).
+// Suficiente margen para que los blobs que se desparraman del centro no se
+// corten en el borde.
+const DAB_SIZE = Math.ceil(BRUSH_RADIUS * 2.6)
+// Distancia entre estampas al interpolar un trazo — más chico que
+// BRUSH_RADIUS para que se solapen y no queden huecos en un arrastre rápido.
+const STAMP_SPACING = BRUSH_RADIUS * 0.35
+// Si el salto entre dos eventos de puntero es más grande que esto, no se
+// interpola: la U de la esfera da la vuelta en 0/1, así que un trazo que
+// cruza esa costura (o salta de un lado a otro por la curvatura cerca del
+// silueta) mediría un salto de UV enorme — interpolarlo dibujaría una
+// franja larga y falsa cruzando la textura entera.
+const MAX_INTERP_DISTANCE = MASK_SIZE * 0.25
+
+// Una sola estampa orgánica (varios blobs suaves superpuestos, no un
+// círculo perfecto) generada una vez y reusada con rotación/escala
+// aleatoria en cada toque — se ve como un paño real, no como un sello.
+function createDabStamp(): HTMLCanvasElement {
+  const canvas = document.createElement('canvas')
+  canvas.width = DAB_SIZE
+  canvas.height = DAB_SIZE
+  const ctx = canvas.getContext('2d')!
+  const center = DAB_SIZE / 2
+
+  const blobCount = 6
+  for (let i = 0; i < blobCount; i++) {
+    const angle = (i / blobCount) * Math.PI * 2 + Math.random() * 0.6
+    const dist = Math.random() * BRUSH_RADIUS * 0.3
+    const bx = center + Math.cos(angle) * dist
+    const by = center + Math.sin(angle) * dist
+    const radius = BRUSH_RADIUS * (0.55 + Math.random() * 0.35)
+
+    const gradient = ctx.createRadialGradient(bx, by, 0, bx, by, radius)
+    gradient.addColorStop(0, 'rgba(255,255,255,0.85)')
+    gradient.addColorStop(1, 'rgba(255,255,255,0)')
+    ctx.fillStyle = gradient
+    ctx.beginPath()
+    ctx.arc(bx, by, radius, 0, Math.PI * 2)
+    ctx.fill()
+  }
+
+  return canvas
+}
+
 export function useCleaningMask(onProgress: (value: number) => void) {
   const canvas = useMemo(() => {
     const c = document.createElement('canvas')
@@ -34,6 +78,8 @@ export function useCleaningMask(onProgress: (value: number) => void) {
     return c
   }, [])
 
+  const dabStamp = useMemo(() => createDabStamp(), [])
+
   const texture = useMemo(() => {
     const t = new THREE.CanvasTexture(canvas)
     t.minFilter = THREE.LinearFilter
@@ -44,6 +90,8 @@ export function useCleaningMask(onProgress: (value: number) => void) {
   const onProgressRef = useRef(onProgress)
   onProgressRef.current = onProgress
 
+  const lastPoint = useRef<{ x: number; y: number } | null>(null)
+
   const api = useMemo(() => {
     const ctx = canvas.getContext('2d')!
 
@@ -52,12 +100,7 @@ export function useCleaningMask(onProgress: (value: number) => void) {
       // achicar con drawImage, que promedia (suaviza) píxeles vecinos al
       // escalar y puede "esconder" un parche chico todavía sucio dentro
       // del promedio con sus vecinos ya limpios.
-      const { data } = ctx.getImageData(
-        0,
-        SAMPLE_SOURCE_Y,
-        MASK_SIZE,
-        SAMPLE_SOURCE_HEIGHT,
-      )
+      const { data } = ctx.getImageData(0, SAMPLE_SOURCE_Y, MASK_SIZE, SAMPLE_SOURCE_HEIGHT)
       const pixelCount = data.length / 4
       let cleanPixels = 0
       for (let i = 0; i < data.length; i += 4) {
@@ -67,22 +110,50 @@ export function useCleaningMask(onProgress: (value: number) => void) {
       onProgressRef.current(coverage)
     }
 
-    const paintAt = (u: number, v: number) => {
-      const x = u * MASK_SIZE
-      const y = (1 - v) * MASK_SIZE
-      const gradient = ctx.createRadialGradient(x, y, 0, x, y, BRUSH_RADIUS)
-      gradient.addColorStop(0, 'rgba(255,255,255,0.9)')
-      gradient.addColorStop(1, 'rgba(255,255,255,0)')
-      ctx.fillStyle = gradient
-      ctx.beginPath()
-      ctx.arc(x, y, BRUSH_RADIUS, 0, Math.PI * 2)
-      ctx.fill()
+    const uvToMaskXY = (u: number, v: number) => ({ x: u * MASK_SIZE, y: (1 - v) * MASK_SIZE })
+
+    const stampAt = (x: number, y: number) => {
+      const angle = Math.random() * Math.PI * 2
+      const scale = 0.85 + Math.random() * 0.3
+      ctx.save()
+      ctx.globalAlpha = 0.85 + Math.random() * 0.15
+      ctx.translate(x, y)
+      ctx.rotate(angle)
+      ctx.scale(scale, scale)
+      ctx.drawImage(dabStamp, -DAB_SIZE / 2, -DAB_SIZE / 2)
+      ctx.restore()
+    }
+
+    const beginStroke = (u: number, v: number) => {
+      const point = uvToMaskXY(u, v)
+      lastPoint.current = point
+      stampAt(point.x, point.y)
       texture.needsUpdate = true
       measureProgress()
     }
 
-    return { paintAt }
-  }, [canvas, texture])
+    const continueStroke = (u: number, v: number) => {
+      const point = uvToMaskXY(u, v)
+      const prev = lastPoint.current ?? point
+      const dx = point.x - prev.x
+      const dy = point.y - prev.y
+      const distance = Math.hypot(dx, dy)
+      if (distance > MAX_INTERP_DISTANCE) {
+        stampAt(point.x, point.y)
+      } else {
+        const steps = Math.max(1, Math.ceil(distance / STAMP_SPACING))
+        for (let i = 1; i <= steps; i++) {
+          const t = i / steps
+          stampAt(prev.x + dx * t, prev.y + dy * t)
+        }
+      }
+      lastPoint.current = point
+      texture.needsUpdate = true
+      measureProgress()
+    }
+
+    return { beginStroke, continueStroke }
+  }, [canvas, dabStamp, texture])
 
   return { maskTexture: texture, ...api }
 }

@@ -26,7 +26,7 @@ export function RestorableObject() {
 
   const dirtyTexture = useMemo(() => createDirtyTexture(), [])
   const cleanTexture = useMemo(() => createCleanTexture(), [])
-  const { maskTexture, paintAt } = useCleaningMask(setProgress)
+  const { maskTexture, beginStroke, continueStroke } = useCleaningMask(setProgress)
 
   useEffect(() => {
     // Escucha a nivel window (no solo el mesh) porque el segundo dedo de un
@@ -66,13 +66,13 @@ export function RestorableObject() {
     event.stopPropagation()
     ;(event.target as Element).setPointerCapture(event.pointerId)
     isPainting.current = true
-    if (event.uv) paintAt(event.uv.x, event.uv.y)
+    if (event.uv) beginStroke(event.uv.x, event.uv.y)
   }
 
   const handlePointerMove = (event: ThreeEvent<PointerEvent>) => {
     if (!isPainting.current || !event.uv) return
     event.stopPropagation()
-    paintAt(event.uv.x, event.uv.y)
+    continueStroke(event.uv.x, event.uv.y)
   }
 
   const handlePointerUp = (event: ThreeEvent<PointerEvent>) => {
