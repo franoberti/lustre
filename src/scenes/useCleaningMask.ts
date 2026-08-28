@@ -4,6 +4,12 @@ import * as THREE from 'three'
 const MASK_SIZE = 256
 const SAMPLE_SIZE = 48
 const BRUSH_RADIUS = 26
+// Un texel cuenta como "limpio" a partir de este valor (0-255). Con esto el
+// progreso mide cuánta SUPERFICIE fue tocada, no el brillo promedio — con
+// promedio, una zona repasada muchas veces (bien saturada) puede compensar
+// una zona nunca tocada y el cartel de "restaurado" salta con un parche
+// todavía sucio a la vista.
+const CLEAN_PIXEL_THRESHOLD = 140
 
 // El cuerpo es una esfera completa, pero el cuello y la base (piezas fijas)
 // tapan sus polos, y los límites de OrbitControls impiden ver directamente
@@ -64,11 +70,12 @@ export function useCleaningMask(onProgress: (value: number) => void) {
         SAMPLE_SIZE,
       )
       const { data } = sampleCtx.getImageData(0, 0, SAMPLE_SIZE, SAMPLE_SIZE)
-      let total = 0
+      const pixelCount = data.length / 4
+      let cleanPixels = 0
       for (let i = 0; i < data.length; i += 4) {
-        total += data[i]
+        if (data[i] >= CLEAN_PIXEL_THRESHOLD) cleanPixels++
       }
-      const coverage = total / (data.length / 4) / 255
+      const coverage = cleanPixels / pixelCount
       onProgressRef.current(coverage)
     }
 
