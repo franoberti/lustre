@@ -111,13 +111,13 @@ const fragmentShader = /* glsl */ `
     // del highlight, como metal pulido a mano, no plástico ni pintura.
     float sparkle = texture2D(uSparkleMap, vUv * 6.0).r;
     float specular = pow(specAngle, shininess) * mix(0.02, 0.35, mask) * mix(0.15, 1.0, sparkle);
-    // Tinte cálido/cobrizo, no blanco — un highlight metálico real toma el
-    // color del metal, no se pone blanco puro.
-    lit += specular * vec3(1.0, 0.8, 0.5);
+    // Tinte cobrizo (rojizo), no dorado — (1.0, 0.8, 0.5) leía más a
+    // bronce/oro que a cobre; el cobre real es más rojo que amarillo.
+    lit += specular * vec3(1.0, 0.62, 0.4);
 
     // Fresnel: un borde de luz sutil solo donde ya está limpio (mask alto).
     float fresnel = pow(1.0 - max(dot(normal, viewDir), 0.0), 3.0);
-    lit += fresnel * mask * 0.08 * vec3(1.0, 0.9, 0.75);
+    lit += fresnel * mask * 0.08 * vec3(1.0, 0.78, 0.6);
 
     // Sin este clamp, especular+fresnel pueden sumar muy por encima de 1.0
     // en los highlights — el post-procesado de bloom (ver Experience.tsx)
