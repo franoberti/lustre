@@ -6,10 +6,30 @@ const vertexShader = /* glsl */ `
   varying vec2 vUv;
   varying vec3 vWorldNormal;
   varying vec3 vWorldPosition;
+  varying vec3 vWorldTangent;
+  varying vec3 vWorldBitangent;
 
   void main() {
     vUv = uv;
     vWorldNormal = normalize(mat3(modelMatrix) * normal);
+
+    // Tangente/bitangente calculadas analíticamente a partir de la normal
+    // local — válido porque el cuerpo es una esfera centrada en el origen
+    // (normal local == posición local normalizada). Más simple y directo
+    // que depender de un atributo "tangent" precomputado en la geometría.
+    // Cerca de los polos (normal casi paralela al eje "up") el cross
+    // product de referencia degenera a casi cero; se cambia el eje de
+    // referencia ahí para no terminar normalizando un vector nulo (NaN).
+    vec3 localNormal = normalize(position);
+    vec3 referenceUp = vec3(0.0, 1.0, 0.0);
+    if (abs(dot(localNormal, referenceUp)) > 0.999) {
+      referenceUp = vec3(1.0, 0.0, 0.0);
+    }
+    vec3 localTangent = normalize(cross(referenceUp, localNormal));
+    vec3 localBitangent = cross(localNormal, localTangent);
+    vWorldTangent = normalize(mat3(modelMatrix) * localTangent);
+    vWorldBitangent = normalize(mat3(modelMatrix) * localBitangent);
+
     vec4 worldPosition = modelMatrix * vec4(position, 1.0);
     vWorldPosition = worldPosition.xyz;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
@@ -31,6 +51,12 @@ const fragmentShader = /* glsl */ `
   varying vec2 vUv;
   varying vec3 vWorldNormal;
   varying vec3 vWorldPosition;
+  varying vec3 vWorldTangent;
+  varying vec3 vWorldBitangent;
+
+  // Debe coincidir con el "size" de createDirtyTexture() en
+  // proceduralTextures.ts (512 por defecto).
+  const float DIRTY_MAP_TEXEL = 1.0 / 512.0;
 
   void main() {
     float mask = texture2D(uMaskMap, vUv).r;
@@ -38,7 +64,24 @@ const fragmentShader = /* glsl */ `
     vec3 clean = texture2D(uCleanMap, vUv).rgb;
     vec3 base = mix(dirty, clean, mask);
 
-    vec3 normal = normalize(vWorldNormal);
+    // Relieve: se deriva de la propia textura sucia (más oscuro = más
+    // "grumo" de mugre/óxido) en vez de generar un mapa de altura aparte
+    // — así el bump y el color de la suciedad siempre coinciden. Se mide
+    // por diferencias finitas (cuánto cambia el brillo hacia U y hacia V)
+    // y se usa para inclinar la normal en el espacio tangente de la
+    // esfera. Limpio queda casi sin relieve (pulido); sucio, marcado.
+    float heightCenter = dot(texture2D(uDirtyMap, vUv).rgb, vec3(0.299, 0.587, 0.114));
+    float heightU = dot(texture2D(uDirtyMap, vUv + vec2(DIRTY_MAP_TEXEL, 0.0)).rgb, vec3(0.299, 0.587, 0.114));
+    float heightV = dot(texture2D(uDirtyMap, vUv + vec2(0.0, DIRTY_MAP_TEXEL)).rgb, vec3(0.299, 0.587, 0.114));
+    float dHdu = heightU - heightCenter;
+    float dHdv = heightV - heightCenter;
+    float bumpStrength = mix(3.0, 0.3, mask);
+
+    vec3 T = normalize(vWorldTangent);
+    vec3 B = normalize(vWorldBitangent);
+    vec3 flatNormal = normalize(vWorldNormal);
+    vec3 normal = normalize(flatNormal - T * dHdu * bumpStrength - B * dHdv * bumpStrength);
+
     vec3 lightDir = normalize(uLightDirection);
     vec3 viewDir = normalize(cameraPosition - vWorldPosition);
 
