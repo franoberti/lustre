@@ -124,11 +124,14 @@ export function RestorableObject() {
         <meshStandardMaterial color={TRIM_COLOR} roughness={0.7} metalness={0.1} />
       </mesh>
 
-      {/* Cuello — mismo ajuste que la base: el radio de abajo tiene que
-          cubrir el radio real de la esfera a esa altura (y=0.96,
-          radio≈0.385) para no dejar un hueco visible con el cuerpo. */}
-      <mesh castShadow receiveShadow position={[0, 1.05, 0]}>
-        <cylinderGeometry args={[0.34, 0.4, 0.18, 32]} />
+      {/* Cuello — abajo (radio 0.4) tapa la unión con el cuerpo, igual que
+          la base (esfera mide ≈0.385 de radio en y=0.96). Arriba (radio
+          0.22) tiene que ser angosto para calzar con el borde de la tapa
+          (radio ≈0.237 en y≈1.16, donde termina el cuello) — con el mismo
+          radio ancho de abajo en todo el cuello, quedaba un plato/collar
+          sobresaliendo debajo de la tapa en vez de una transición suave. */}
+      <mesh castShadow receiveShadow position={[0, 1.06, 0]}>
+        <cylinderGeometry args={[0.22, 0.4, 0.2, 32]} />
         <meshStandardMaterial color={TRIM_COLOR} roughness={0.7} metalness={0.1} />
       </mesh>
 
