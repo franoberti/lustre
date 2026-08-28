@@ -50,10 +50,14 @@ const MAX_INTERP_DISTANCE = MASK_SIZE * 0.25
 // deja una marca redonda, un pasada rápida deja una raya de paño.
 const MAX_STRETCH = 2.4
 
-// Una sola estampa orgánica (varios blobs suaves superpuestos y un par de
-// "hilachas" finas, no un círculo perfecto) generada una vez y reusada con
-// rotación/escala aleatoria en cada toque — se ve como un trapo real, no
-// como un sello.
+// Una sola estampa orgánica (varios blobs suaves superpuestos, no un
+// círculo perfecto) generada una vez y reusada con rotación/escala
+// aleatoria en cada toque — se ve como un trapo real, no como un sello.
+//
+// Antes tenía además unas "hilachas" finas radiando del borde; con muchas
+// estampas superpuestas a lo largo de un trazo, esas líneas se acumulaban
+// en un fleco peludo alrededor de todo el parche limpio — se leía como
+// "pintado con hilos" en vez de "limpiado". Sacadas.
 function createDabStamp(): HTMLCanvasElement {
   const canvas = document.createElement('canvas')
   canvas.width = DAB_SIZE
@@ -77,24 +81,6 @@ function createDabStamp(): HTMLCanvasElement {
     ctx.beginPath()
     ctx.arc(bx, by, radius, 0, Math.PI * 2)
     ctx.fill()
-  }
-
-  // Hilachas finas radiando del borde, para romper el contorno redondo.
-  const frayCount = 5
-  for (let i = 0; i < frayCount; i++) {
-    const angle = Math.random() * Math.PI * 2
-    const startR = BRUSH_RADIUS * 0.5
-    const endR = BRUSH_RADIUS * (0.85 + Math.random() * 0.3)
-    const sx = center + Math.cos(angle) * startR
-    const sy = center + Math.sin(angle) * startR
-    const ex = center + Math.cos(angle) * endR
-    const ey = center + Math.sin(angle) * endR
-    ctx.strokeStyle = `rgba(255,255,255,${0.2 + Math.random() * 0.2})`
-    ctx.lineWidth = 1.5
-    ctx.beginPath()
-    ctx.moveTo(sx, sy)
-    ctx.lineTo(ex, ey)
-    ctx.stroke()
   }
 
   return canvas

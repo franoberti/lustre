@@ -109,18 +109,17 @@ function speckle(
 export function createCleanTexture(size = 512) {
   const { canvas, ctx } = makeCanvas(size)
 
-  // Cobre más oscuro/saturado que la primera versión (#e0a161 etc.): una
-  // vez sumados ambient+diffuse+especular, esos tonos leían casi blancos
-  // en pantalla — bajar el piso de color es más confiable que perseguir
-  // el problema solo ajustando las luces.
+  // "Cobre clásico" (#b87333, el color de referencia web para cobre) como
+  // centro de la rampa — las versiones anteriores (#e0a161, después
+  // #b8763a) seguían leyendo más a bronce/dorado pálido que a cobre.
   const gradient = ctx.createLinearGradient(0, 0, size, size)
-  gradient.addColorStop(0, '#b8763a')
-  gradient.addColorStop(0.5, '#a5652a')
-  gradient.addColorStop(1, '#8f5722')
+  gradient.addColorStop(0, '#c9803e')
+  gradient.addColorStop(0.5, '#b87333')
+  gradient.addColorStop(1, '#9c5f29')
   ctx.fillStyle = gradient
   ctx.fillRect(0, 0, size, size)
 
-  speckle(ctx, size, 500, [1, 3], (a) => `rgba(220, 180, 140, ${a * 0.7})`)
+  speckle(ctx, size, 500, [1, 3], (a) => `rgba(210, 150, 100, ${a * 0.7})`)
   speckle(ctx, size, 300, [1, 2], (a) => `rgba(90, 50, 20, ${a * 0.6})`)
 
   const texture = new THREE.CanvasTexture(canvas)
