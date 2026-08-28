@@ -96,12 +96,16 @@ const fragmentShader = /* glsl */ `
     // a simple vista, más que el color en sí.
     vec3 halfDir = normalize(lightDir + viewDir);
     float specAngle = max(dot(normal, halfDir), 0.0);
-    float shininess = mix(6.0, 80.0, mask);
-    // Textura de grano fino: sin esto el brillo limpio se ve como
-    // plástico perfecto; con ella, como metal pulido a mano.
+    float shininess = mix(6.0, 110.0, mask);
+    // Textura de grano fino: sin esto el brillo limpio se ve como una
+    // mancha lisa (lee como "pintado encima"); con un contraste fuerte
+    // (0.15 a 1.0, no 0.6 a 1.0) quedan motitas oscuras visibles adentro
+    // del highlight, como metal pulido a mano, no plástico ni pintura.
     float sparkle = texture2D(uSparkleMap, vUv * 6.0).r;
-    float specular = pow(specAngle, shininess) * mix(0.03, 0.8, mask) * mix(0.6, 1.0, sparkle);
-    lit += specular * vec3(1.0, 0.97, 0.9);
+    float specular = pow(specAngle, shininess) * mix(0.03, 0.5, mask) * mix(0.15, 1.0, sparkle);
+    // Tinte cálido/cobrizo, no blanco — un highlight metálico real toma el
+    // color del metal, no se pone blanco puro.
+    lit += specular * vec3(1.0, 0.8, 0.5);
 
     // Fresnel: un borde de luz sutil solo donde ya está limpio (mask alto).
     float fresnel = pow(1.0 - max(dot(normal, viewDir), 0.0), 3.0);
@@ -111,9 +115,8 @@ const fragmentShader = /* glsl */ `
     // en los highlights — el post-procesado de bloom (ver Experience.tsx)
     // lee esos picos sin techo y los esparce como un lavado parejo sobre
     // todo el objeto, tapando el relieve y aplanando el contraste
-    // sucio/limpio. 1.6 deja algo de margen HDR para que el highlight siga
-    // destacando sin permitir que se dispare sin control.
-    lit = clamp(lit, 0.0, 1.6);
+    // sucio/limpio.
+    lit = clamp(lit, 0.0, 1.3);
 
     gl_FragColor = vec4(lit, 1.0);
   }
