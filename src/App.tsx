@@ -1,7 +1,9 @@
+import { Experience } from './scenes/Experience'
+
 function App() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-neutral-900 text-neutral-100">
-      <h1 className="text-2xl font-medium">Lustre — scaffold listo</h1>
+    <div className="relative h-screen w-screen overflow-hidden bg-neutral-900">
+      <Experience />
     </div>
   )
 }

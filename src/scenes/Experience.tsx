@@ -1,0 +1,43 @@
+import { OrbitControls } from '@react-three/drei'
+import { Canvas } from '@react-three/fiber'
+import { RestorableObject } from './RestorableObject'
+
+const OBJECT_TARGET: [number, number, number] = [0, 0.5, 0]
+
+export function Experience() {
+  return (
+    <Canvas
+      shadows
+      camera={{ position: [0, 1.1, 3], fov: 40 }}
+      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+    >
+      <color attach="background" args={['#2b2420']} />
+
+      <ambientLight intensity={0.45} color="#ffe8cf" />
+      <directionalLight
+        castShadow
+        position={[2.5, 3.5, 2]}
+        intensity={1.6}
+        color="#fff1de"
+        shadow-mapSize={[1024, 1024]}
+      />
+      <pointLight position={[-2, 1, -1.5]} intensity={0.35} color="#ffb37a" />
+
+      <RestorableObject />
+
+      <mesh receiveShadow position={[0, -0.85, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[3, 48]} />
+        <meshStandardMaterial color="#3a2f28" roughness={0.9} />
+      </mesh>
+
+      <OrbitControls
+        target={OBJECT_TARGET}
+        enablePan={false}
+        minDistance={1.8}
+        maxDistance={4.5}
+        minPolarAngle={0.5}
+        maxPolarAngle={Math.PI / 2 - 0.05}
+      />
+    </Canvas>
+  )
+}
