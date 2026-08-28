@@ -13,22 +13,22 @@ export function ProgressHud() {
       exit={{ opacity: 0, y: -12 }}
       transition={{ duration: 0.35 }}
     >
-      <div className="flex w-64 flex-col items-center gap-2 rounded-full bg-black/30 px-5 py-3 backdrop-blur-sm">
+      <div className="flex w-64 flex-col items-center gap-2 rounded-full bg-ember-950/50 px-5 py-3 backdrop-blur-sm">
         <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
           <motion.div
-            className="h-full rounded-full bg-amber-400"
+            className="h-full rounded-full bg-ember-400"
             animate={{ width: `${progress * 100}%` }}
             transition={{ type: 'spring', stiffness: 120, damping: 20 }}
           />
         </div>
         <div className="flex w-full items-center justify-between px-1">
-          <span className="text-xs font-medium tracking-wide text-amber-100/80">
+          <span className="text-xs font-medium tracking-wide text-ember-100/90">
             {Math.round(progress * 100)}% restaurado
           </span>
           <button
             type="button"
             onClick={restartObject}
-            className="text-xs text-amber-200/50 underline-offset-2 transition hover:text-amber-100 hover:underline"
+            className="-m-1 rounded p-1 text-xs text-ember-200/80 underline-offset-2 outline-none transition hover:text-ember-100 hover:underline focus-visible:ring-2 focus-visible:ring-ember-300"
           >
             reiniciar
           </button>

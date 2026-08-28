@@ -1,1 +1,29 @@
 @import "tailwindcss";
+@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/nunito-sans";
+
+@theme {
+  --font-display: "Fraunces Variable", ui-serif, Georgia, "Times New Roman", serif;
+  --font-body: "Nunito Sans Variable", ui-sans-serif, system-ui, sans-serif;
+
+  /* Paleta "ember": el mismo cobre tibio que la textura "limpia" del objeto 3D
+     (src/scenes/proceduralTextures.ts), para que la UI y la pieza restaurada
+     se sientan del mismo material. */
+  --color-ember-50: #fbf1e4;
+  --color-ember-100: #f5e0c4;
+  --color-ember-200: #e8bd8e;
+  --color-ember-300: #dba066;
+  --color-ember-400: #cf8a4e;
+  --color-ember-500: #bf7638;
+  --color-ember-600: #a8632c;
+  /* 650/700 existen solo para que el texto ember-50 de los botones cumpla
+     contraste AA (4.5:1) — ember-600 da 4.19:1, insuficiente. */
+  --color-ember-650: #91581f;
+  --color-ember-700: #7d4d22;
+  --color-ember-900: #2b1d10;
+  --color-ember-950: #1c130c;
+}
+
+body {
+  font-family: var(--font-body);
+}

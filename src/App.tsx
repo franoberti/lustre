@@ -1,4 +1,4 @@
-import { AnimatePresence } from 'framer-motion'
+import { AnimatePresence, MotionConfig } from 'framer-motion'
 import { ProgressHud } from './components/ui/ProgressHud'
 import { RestoredScreen } from './components/ui/RestoredScreen'
 import { StartScreen } from './components/ui/StartScreen'
@@ -9,16 +9,21 @@ function App() {
   const screen = useGameStore((state) => state.screen)
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-neutral-900">
-      <Experience />
+    // reducedMotion="user" respeta prefers-reduced-motion del sistema:
+    // framer-motion recorta transforms/posición pero conserva las
+    // transiciones de opacidad, así el cambio de pantalla se sigue notando.
+    <MotionConfig reducedMotion="user">
+      <div className="relative h-screen w-screen overflow-hidden bg-ember-950">
+        <Experience />
 
-      <AnimatePresence>{screen === 'playing' && <ProgressHud key="hud" />}</AnimatePresence>
+        <AnimatePresence>{screen === 'playing' && <ProgressHud key="hud" />}</AnimatePresence>
 
-      <AnimatePresence mode="wait">
-        {screen === 'start' && <StartScreen key="start" />}
-        {screen === 'restored' && <RestoredScreen key="restored" />}
-      </AnimatePresence>
-    </div>
+        <AnimatePresence mode="wait">
+          {screen === 'start' && <StartScreen key="start" />}
+          {screen === 'restored' && <RestoredScreen key="restored" />}
+        </AnimatePresence>
+      </div>
+    </MotionConfig>
   )
 }
 
