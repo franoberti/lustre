@@ -1,5 +1,6 @@
 import { OrbitControls } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
+import { Bloom, EffectComposer } from '@react-three/postprocessing'
 import * as THREE from 'three'
 import { useGameStore } from '../state/useGameStore'
 import { RestorableObject } from './RestorableObject'
@@ -52,6 +53,14 @@ export function Experience() {
           TWO: THREE.TOUCH.DOLLY_ROTATE,
         }}
       />
+
+      {/* Bloom con umbral alto: solo agarra los highlights especulares del
+          metal ya limpio (ver cleaningMaterial.ts), no la escena entera —
+          si no, cualquier superficie clara "brilla" y se pierde el efecto
+          de "esto ya está pulido" que se busca. */}
+      <EffectComposer>
+        <Bloom luminanceThreshold={0.82} luminanceSmoothing={0.25} intensity={0.5} mipmapBlur />
+      </EffectComposer>
     </Canvas>
   )
 }

@@ -3,7 +3,7 @@ import type { ThreeEvent } from '@react-three/fiber'
 import { startBrushSound, stopBrushSound } from '../audio/audioEngine'
 import '../shaders/cleaningMaterial'
 import { useGameStore } from '../state/useGameStore'
-import { createCleanTexture, createDirtyTexture } from './proceduralTextures'
+import { createCleanTexture, createDirtyTexture, createSparkleMap } from './proceduralTextures'
 import { useCleaningMask } from './useCleaningMask'
 
 const TRIM_COLOR = '#2f2115'
@@ -27,6 +27,7 @@ export function RestorableObject() {
 
   const dirtyTexture = useMemo(() => createDirtyTexture(), [])
   const cleanTexture = useMemo(() => createCleanTexture(), [])
+  const sparkleMap = useMemo(() => createSparkleMap(), [])
   const { maskTexture, beginStroke, continueStroke } = useCleaningMask(setProgress)
 
   useEffect(() => {
@@ -107,6 +108,7 @@ export function RestorableObject() {
           uDirtyMap={dirtyTexture}
           uCleanMap={cleanTexture}
           uMaskMap={maskTexture}
+          uSparkleMap={sparkleMap}
         />
       </mesh>
 

@@ -43,7 +43,9 @@ orbitan la cámara. No hay guardado de progreso entre sesiones todavía.
   (esferas, cilindros, toro), sin assets externos.
 - Mecánica de limpieza: shader material custom que mezcla textura
   sucia/limpia según una máscara pintada en un canvas 2D usado como textura
-  dinámica.
+  dinámica. El mismo shader distingue mate (sucio) de brillo metálico
+  pulido (limpio) vía especular + fresnel + una textura de grano; bloom
+  sutil (`@react-three/postprocessing`) sobre esos highlights.
 - Una sola herramienta de limpieza (paño/cepillo) por ahora.
 - Audio: sonido de frotado (mientras se limpia), click de UI y un
   arpegio al restaurar — todo sintetizado con Web Audio API (sin archivos

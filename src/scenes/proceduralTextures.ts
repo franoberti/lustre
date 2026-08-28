@@ -63,3 +63,28 @@ export function createDirtyTexture(size = 512) {
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping
   return texture
 }
+
+// Ruido fino en escala de grises: modula el brillo especular del shader
+// de limpieza (src/shaders/cleaningMaterial.ts) para que el highlight de
+// las zonas limpias lea como metal pulido a mano, no como plástico liso.
+export function createSparkleMap(size = 128) {
+  const canvas = document.createElement('canvas')
+  canvas.width = size
+  canvas.height = size
+  const ctx = canvas.getContext('2d')!
+  const imageData = ctx.createImageData(size, size)
+  for (let i = 0; i < imageData.data.length; i += 4) {
+    // Promedio de dos random(): grano más parejo que un ruido plano, sin
+    // caer en manchas grandes.
+    const value = Math.round(((Math.random() + Math.random()) / 2) * 255)
+    imageData.data[i] = value
+    imageData.data[i + 1] = value
+    imageData.data[i + 2] = value
+    imageData.data[i + 3] = 255
+  }
+  ctx.putImageData(imageData, 0, 0)
+
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping
+  return texture
+}
