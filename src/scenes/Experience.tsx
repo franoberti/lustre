@@ -73,21 +73,24 @@ export function Experience() {
       </mesh>
 
       {/* Click izquierdo / un dedo quedan libres para la herramienta de
-          limpieza; la cámara orbita con click derecho (mouse) o con dos
-          dedos (touch, que también permite pellizcar para hacer zoom). */}
+          limpieza. Cámara (mouse): click derecho arrastra = orbitar,
+          click del medio arrastra = paneo, rueda = zoom (el zoom con
+          rueda no depende de mouseButtons, ya funciona solo). Shift/Ctrl +
+          click derecho también panea (lo agrega gratis OrbitControls al
+          tener enablePan activado). Así se puede acercar todo lo que se
+          quiera y recorrer el objeto sin perder de vista ninguna parte —
+          antes achicaba el zoom máximo para que siempre entrara todo el
+          objeto en cámara, pero esto es más flexible: "navegar" en vez de
+          estar atado a un encuadre fijo. */}
       <OrbitControls
         target={OBJECT_TARGET}
-        enablePan={false}
-        // 1.8 dejaba acercarse tanto que la base quedaba fuera de cámara
-        // (el objeto es más alto que ancho y el target no puede quedar
-        // perfectamente centrado en todo, solo en el cuerpo). 2.6 asegura
-        // que el objeto entero entre en cuadro en cualquier ángulo permitido.
-        minDistance={2.6}
+        enablePan
+        minDistance={1.8}
         maxDistance={4.5}
         minPolarAngle={0.5}
         maxPolarAngle={Math.PI / 2 - 0.05}
         mouseButtons={{
-          MIDDLE: THREE.MOUSE.DOLLY,
+          MIDDLE: THREE.MOUSE.PAN,
           RIGHT: THREE.MOUSE.ROTATE,
         }}
         touches={{
