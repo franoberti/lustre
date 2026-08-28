@@ -12,7 +12,12 @@ const BRUSH_RADIUS = 16
 // promedio, una zona repasada muchas veces (bien saturada) puede compensar
 // una zona nunca tocada y el cartel de "restaurado" salta con un parche
 // todavía sucio a la vista.
-const CLEAN_PIXEL_THRESHOLD = 140
+//
+// El shader mezcla sucio/limpio directamente con este valor de máscara
+// (mix(dirty, clean, mask)), así que un umbral bajo (140/255 ≈ 55%) contaba
+// como "listo" un texel que todavía se ve ~45% sucio en pantalla. Con 215
+// (≈84%) recién cuenta cuando ya se ve predominantemente limpio.
+const CLEAN_PIXEL_THRESHOLD = 215
 
 // El cuerpo es una esfera completa, pero el cuello y la base (piezas fijas)
 // tapan sus polos, y los límites de OrbitControls impiden ver directamente
