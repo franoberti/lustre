@@ -112,13 +112,15 @@ export function RestorableObject() {
         />
       </mesh>
 
-      {/* Base — el radio de arriba tiene que cubrir el radio real de la
-          esfera a esa altura (y=0.125, radio≈0.468) o queda un hueco
-          visible entre la base y el cuerpo; antes no se notaba porque la
-          cámara no dejaba mirar desde abajo, pero ahora que se puede
-          panear libremente, se ve. */}
-      <mesh castShadow receiveShadow position={[0, 0.05, 0]}>
-        <cylinderGeometry args={[0.48, 0.58, 0.15, 32]} />
+      {/* Base — el radio de arriba tapa la unión con la esfera (y=0.125,
+          radio≈0.468 ahí). Además, el polo inferior de la esfera está en
+          y=-0.1 (0.5 de centro - 0.6 de radio): la base tiene que llegar
+          hasta más abajo que eso o ese "culito" de la esfera queda
+          colgando sin nada que lo tape por debajo. Antes no se notaba
+          porque la cámara no dejaba mirar desde ahí, pero con paneo libre
+          sí. */}
+      <mesh castShadow receiveShadow position={[0, 0, 0]}>
+        <cylinderGeometry args={[0.48, 0.58, 0.25, 32]} />
         <meshStandardMaterial color={TRIM_COLOR} roughness={0.7} metalness={0.1} />
       </mesh>
 
