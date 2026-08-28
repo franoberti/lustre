@@ -109,15 +109,19 @@ function speckle(
 export function createCleanTexture(size = 512) {
   const { canvas, ctx } = makeCanvas(size)
 
+  // Cobre más oscuro/saturado que la primera versión (#e0a161 etc.): una
+  // vez sumados ambient+diffuse+especular, esos tonos leían casi blancos
+  // en pantalla — bajar el piso de color es más confiable que perseguir
+  // el problema solo ajustando las luces.
   const gradient = ctx.createLinearGradient(0, 0, size, size)
-  gradient.addColorStop(0, '#e0a161')
-  gradient.addColorStop(0.5, '#c98a4b')
-  gradient.addColorStop(1, '#b5732f')
+  gradient.addColorStop(0, '#b8763a')
+  gradient.addColorStop(0.5, '#a5652a')
+  gradient.addColorStop(1, '#8f5722')
   ctx.fillStyle = gradient
   ctx.fillRect(0, 0, size, size)
 
-  speckle(ctx, size, 500, [1, 3], (a) => `rgba(255, 220, 180, ${a})`)
-  speckle(ctx, size, 300, [1, 2], (a) => `rgba(120, 70, 30, ${a * 0.6})`)
+  speckle(ctx, size, 500, [1, 3], (a) => `rgba(220, 180, 140, ${a * 0.7})`)
+  speckle(ctx, size, 300, [1, 2], (a) => `rgba(90, 50, 20, ${a * 0.6})`)
 
   const texture = new THREE.CanvasTexture(canvas)
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping

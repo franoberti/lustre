@@ -102,14 +102,14 @@ const fragmentShader = /* glsl */ `
     // (0.15 a 1.0, no 0.6 a 1.0) quedan motitas oscuras visibles adentro
     // del highlight, como metal pulido a mano, no plástico ni pintura.
     float sparkle = texture2D(uSparkleMap, vUv * 6.0).r;
-    float specular = pow(specAngle, shininess) * mix(0.03, 0.5, mask) * mix(0.15, 1.0, sparkle);
+    float specular = pow(specAngle, shininess) * mix(0.02, 0.35, mask) * mix(0.15, 1.0, sparkle);
     // Tinte cálido/cobrizo, no blanco — un highlight metálico real toma el
     // color del metal, no se pone blanco puro.
     lit += specular * vec3(1.0, 0.8, 0.5);
 
     // Fresnel: un borde de luz sutil solo donde ya está limpio (mask alto).
     float fresnel = pow(1.0 - max(dot(normal, viewDir), 0.0), 3.0);
-    lit += fresnel * mask * 0.12 * vec3(1.0, 0.9, 0.75);
+    lit += fresnel * mask * 0.08 * vec3(1.0, 0.9, 0.75);
 
     // Sin este clamp, especular+fresnel pueden sumar muy por encima de 1.0
     // en los highlights — el post-procesado de bloom (ver Experience.tsx)
@@ -129,7 +129,10 @@ export const CleaningMaterialImpl = shaderMaterial(
     uMaskMap: null as THREE.Texture | null,
     uSparkleMap: null as THREE.Texture | null,
     uLightDirection: new THREE.Vector3(0.6, 0.8, 0.5).normalize(),
-    uAmbient: 0.45,
+    // Bajado de 0.45: con ese piso, ambient+diffuse por sí solos ya
+    // acercaban el cobre limpio a blanco sin necesitar especular. Más
+    // contraste entre luz/sombra también ayuda a que no se vea "plano".
+    uAmbient: 0.32,
   },
   vertexShader,
   fragmentShader,
