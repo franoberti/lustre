@@ -12,14 +12,20 @@ let masterGain: GainNode | null = null
 let noiseBuffer: AudioBuffer | null = null
 let muted = false
 
-let lastDabTime = -Infinity
-// Piso entre pinceladas sonoras: aunque el trazo interpole muchas estampas
-// visuales por evento de puntero (para que no queden huecos), el oído no
-// necesita un sonido por cada una. Se randomiza en cada pincelada (ver
-// playBrushDab) — un piso FIJO hace que un trazo continuo caiga siempre
-// al mismo intervalo, y un patrón perfectamente periódico suena a hélice
-// de helicóptero, no a un trapo pasando por la superficie.
-let nextDabGap = 0.07
+let brushSource: AudioBufferSourceNode | null = null
+let brushFilter: BiquadFilterNode | null = null
+let brushGain: GainNode | null = null
+let brushLfoA: OscillatorNode | null = null
+let brushLfoB: OscillatorNode | null = null
+
+// Un roce real de tela es continuo, no una serie de golpecitos por más
+// que estén bien espaciados — por eso el sonido de frotado vuelve a ser
+// un loop, pero esta vez su intensidad sigue la velocidad real del
+// arrastre (updateBrushSound) en vez de sonar siempre igual mientras se
+// mantiene apretado el botón, que es lo que lo hacía sentir "tosco"/
+// mecánico la primera vez.
+const BRUSH_IDLE_GAIN = 0.012
+const BRUSH_MAX_GAIN = 0.1
 
 function ensureContext(): AudioContext {
   if (!audioContext) {
@@ -98,44 +104,84 @@ export function playRestoredChime() {
   })
 }
 
-// Un soplido corto y suave por cada pincelada real (llamado desde
-// stampAt en useCleaningMask, sincronizado con la estampa visual) — nada
-// de loop de fondo.
-export function playBrushDab() {
+export function startBrushSound() {
   const ctx = ensureContext()
-  if (!masterGain) return
-  if (ctx.currentTime - lastDabTime < nextDabGap) return
-  lastDabTime = ctx.currentTime
-  // Se randomiza para la PRÓXIMA pincelada, no la actual — un trazo
-  // continuo cae en intervalos irregulares (50-120ms) en vez de un tictac
-  // parejo, que es lo que el oído lee como "hélice".
-  nextDabGap = 0.05 + Math.random() * 0.07
+  if (!masterGain || brushSource) return
 
-  const buffer = getNoiseBuffer(ctx)
-  const duration = 0.12 + Math.random() * 0.08
-  const offset = Math.random() * Math.max(0, buffer.duration - duration - 0.05)
+  brushSource = ctx.createBufferSource()
+  brushSource.buffer = getNoiseBuffer(ctx)
+  brushSource.loop = true
 
-  const source = ctx.createBufferSource()
-  source.buffer = buffer
+  brushFilter = ctx.createBiquadFilter()
+  brushFilter.type = 'bandpass'
+  brushFilter.frequency.value = 1800
+  brushFilter.Q.value = 0.9
 
-  // Pasa-banda arriba de los graves: un "shh" de roce, no un golpe sordo
-  // (un lowpass grave y periódico es exactamente lo que suena a rotor).
-  const filter = ctx.createBiquadFilter()
-  filter.type = 'bandpass'
-  filter.frequency.value = 1600 + Math.random() * 1400
-  filter.Q.value = 0.6 + Math.random() * 0.4
+  // Dos LFOs a frecuencias sin relación armónica (0.55Hz y 3.9Hz): la
+  // combinación nunca cae en un ciclo corto y predecible, así el timbre
+  // "respira" en vez de tener el bamboleo parejo que sonaba a hélice.
+  brushLfoA = ctx.createOscillator()
+  brushLfoA.frequency.value = 0.55
+  const lfoGainA = ctx.createGain()
+  lfoGainA.gain.value = 450
+  brushLfoA.connect(lfoGainA)
+  lfoGainA.connect(brushFilter.frequency)
 
-  const gain = ctx.createGain()
-  const now = ctx.currentTime
-  const peak = 0.09 + Math.random() * 0.04
-  gain.gain.setValueAtTime(0.0001, now)
-  // Ataque más lento que antes: menos "golpe" percusivo, más soplido.
-  gain.gain.exponentialRampToValueAtTime(peak, now + 0.04)
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration)
+  brushLfoB = ctx.createOscillator()
+  brushLfoB.frequency.value = 3.9
+  const lfoGainB = ctx.createGain()
+  lfoGainB.gain.value = 220
+  brushLfoB.connect(lfoGainB)
+  lfoGainB.connect(brushFilter.frequency)
 
-  source.connect(filter)
-  filter.connect(gain)
-  gain.connect(masterGain)
-  source.start(now, offset, duration + 0.05)
-  source.stop(now + duration + 0.1)
+  brushGain = ctx.createGain()
+  brushGain.gain.setValueAtTime(0.0001, ctx.currentTime)
+  brushGain.gain.exponentialRampToValueAtTime(BRUSH_IDLE_GAIN, ctx.currentTime + 0.1)
+
+  brushSource.connect(brushFilter)
+  brushFilter.connect(brushGain)
+  brushGain.connect(masterGain)
+
+  brushSource.start()
+  brushLfoA.start()
+  brushLfoB.start()
+}
+
+// speed: 0 (quieto, apenas apoyado) a 1 (arrastre rápido) — sube y baja
+// el volumen del loop en tiempo real según el movimiento real del mouse/
+// dedo, para que el sonido responda a CÓMO se limpia y no sea un "on/off"
+// parejo mientras se mantiene el botón apretado.
+export function updateBrushSound(speed: number) {
+  if (!brushGain || !audioContext) return
+  const clamped = Math.min(Math.max(speed, 0), 1)
+  const target = BRUSH_IDLE_GAIN + clamped * (BRUSH_MAX_GAIN - BRUSH_IDLE_GAIN)
+  brushGain.gain.setTargetAtTime(target, audioContext.currentTime, 0.07)
+}
+
+export function stopBrushSound() {
+  if (!brushSource || !brushGain || !audioContext) return
+  const ctx = audioContext
+  const source = brushSource
+  const lfoA = brushLfoA
+  const lfoB = brushLfoB
+  const gain = brushGain
+
+  gain.gain.cancelScheduledValues(ctx.currentTime)
+  gain.gain.setValueAtTime(gain.gain.value, ctx.currentTime)
+  gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.12)
+
+  window.setTimeout(() => {
+    source.stop()
+    source.disconnect()
+    lfoA?.stop()
+    lfoA?.disconnect()
+    lfoB?.stop()
+    lfoB?.disconnect()
+  }, 180)
+
+  brushSource = null
+  brushFilter = null
+  brushGain = null
+  brushLfoA = null
+  brushLfoB = null
 }

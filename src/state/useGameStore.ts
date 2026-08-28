@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { playRestoredChime, setMuted as setAudioMuted } from '../audio/audioEngine'
+import { playRestoredChime, setMuted as setAudioMuted, stopBrushSound } from '../audio/audioEngine'
 
 export type GameScreen = 'start' | 'playing' | 'restored'
 
@@ -30,6 +30,7 @@ export const useGameStore = create<GameState>((set) => ({
       if (state.screen !== 'playing') return state
       const restored = value >= RESTORED_THRESHOLD
       if (restored) {
+        stopBrushSound()
         playRestoredChime()
       }
       return { progress: value, screen: restored ? 'restored' : 'playing' }

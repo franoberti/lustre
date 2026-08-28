@@ -1,6 +1,6 @@
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { playBrushDab } from '../audio/audioEngine'
+import { updateBrushSound } from '../audio/audioEngine'
 
 const MASK_SIZE = 384
 // Más chico que antes: un pincel más fino obliga a pasar el paño de
@@ -156,7 +156,6 @@ export function useCleaningMask(onProgress: (value: number) => void) {
       ctx.scale(jitter * stretch, jitter * 0.8)
       ctx.drawImage(dabStamp, -DAB_SIZE / 2, -DAB_SIZE / 2)
       ctx.restore()
-      playBrushDab()
     }
 
     const beginStroke = (u: number, v: number) => {
@@ -183,6 +182,9 @@ export function useCleaningMask(onProgress: (value: number) => void) {
           const t = i / steps
           stampAt(prev.x + dx * t, prev.y + dy * t, angle + (Math.random() - 0.5) * 0.2, stretch)
         }
+        // El volumen del frotado sigue la velocidad real del arrastre en
+        // vez de sonar siempre igual mientras se mantiene apretado.
+        updateBrushSound(distance / (BRUSH_RADIUS * 3.5))
       }
       lastPoint.current = point
       texture.needsUpdate = true

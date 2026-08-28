@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 import type { ThreeEvent } from '@react-three/fiber'
+import { startBrushSound, stopBrushSound } from '../audio/audioEngine'
 import '../shaders/cleaningMaterial'
 import { useGameStore } from '../state/useGameStore'
 import { createCleanTexture, createDirtyTexture } from './proceduralTextures'
@@ -37,6 +38,7 @@ export function RestorableObject() {
         // Llegó un segundo dedo mientras se limpiaba: corta el trazo y le
         // cede el gesto a OrbitControls (orbitar/zoom con dos dedos).
         isPainting.current = false
+        stopBrushSound()
       }
       activeTouchIds.current.add(event.pointerId)
     }
@@ -66,6 +68,7 @@ export function RestorableObject() {
     event.stopPropagation()
     ;(event.target as Element).setPointerCapture(event.pointerId)
     isPainting.current = true
+    startBrushSound()
     if (event.uv) beginStroke(event.uv.x, event.uv.y)
   }
 
@@ -77,6 +80,7 @@ export function RestorableObject() {
 
   const handlePointerUp = (event: ThreeEvent<PointerEvent>) => {
     isPainting.current = false
+    stopBrushSound()
     ;(event.target as Element).releasePointerCapture(event.pointerId)
   }
 
@@ -84,6 +88,7 @@ export function RestorableObject() {
   // se lo lleva para un gesto propio, la pestaña pierde foco, etc.).
   const handlePointerCancel = () => {
     isPainting.current = false
+    stopBrushSound()
   }
 
   return (
