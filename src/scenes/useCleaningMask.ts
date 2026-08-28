@@ -2,7 +2,6 @@ import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 
 const MASK_SIZE = 256
-const SAMPLE_SIZE = 48
 const BRUSH_RADIUS = 26
 // Un texel cuenta como "limpio" a partir de este valor (0-255). Con esto el
 // progreso mide cuánta SUPERFICIE fue tocada, no el brillo promedio — con
@@ -21,8 +20,8 @@ const REACHABLE_V_MIN = 0.18
 const REACHABLE_V_MAX = 0.68
 // v=0 es el polo superior y v=1 el inferior, pero el canvas de la máscara
 // se pinta con la Y invertida (ver paintAt), así que la franja se invierte acá.
-const SAMPLE_SOURCE_Y = (1 - REACHABLE_V_MAX) * MASK_SIZE
-const SAMPLE_SOURCE_HEIGHT = (REACHABLE_V_MAX - REACHABLE_V_MIN) * MASK_SIZE
+const SAMPLE_SOURCE_Y = Math.round((1 - REACHABLE_V_MAX) * MASK_SIZE)
+const SAMPLE_SOURCE_HEIGHT = Math.round((REACHABLE_V_MAX - REACHABLE_V_MIN) * MASK_SIZE)
 
 export function useCleaningMask(onProgress: (value: number) => void) {
   const canvas = useMemo(() => {
@@ -42,34 +41,23 @@ export function useCleaningMask(onProgress: (value: number) => void) {
     return t
   }, [canvas])
 
-  const sampleCanvas = useMemo(() => {
-    const c = document.createElement('canvas')
-    c.width = SAMPLE_SIZE
-    c.height = SAMPLE_SIZE
-    return c
-  }, [])
-
   const onProgressRef = useRef(onProgress)
   onProgressRef.current = onProgress
 
   const api = useMemo(() => {
     const ctx = canvas.getContext('2d')!
-    const sampleCtx = sampleCanvas.getContext('2d')!
 
     const measureProgress = () => {
-      sampleCtx.clearRect(0, 0, SAMPLE_SIZE, SAMPLE_SIZE)
-      sampleCtx.drawImage(
-        canvas,
+      // Se lee directo de la máscara a resolución completa — nada de
+      // achicar con drawImage, que promedia (suaviza) píxeles vecinos al
+      // escalar y puede "esconder" un parche chico todavía sucio dentro
+      // del promedio con sus vecinos ya limpios.
+      const { data } = ctx.getImageData(
         0,
         SAMPLE_SOURCE_Y,
         MASK_SIZE,
         SAMPLE_SOURCE_HEIGHT,
-        0,
-        0,
-        SAMPLE_SIZE,
-        SAMPLE_SIZE,
       )
-      const { data } = sampleCtx.getImageData(0, 0, SAMPLE_SIZE, SAMPLE_SIZE)
       const pixelCount = data.length / 4
       let cleanPixels = 0
       for (let i = 0; i < data.length; i += 4) {
@@ -94,7 +82,7 @@ export function useCleaningMask(onProgress: (value: number) => void) {
     }
 
     return { paintAt }
-  }, [canvas, sampleCanvas, texture])
+  }, [canvas, texture])
 
   return { maskTexture: texture, ...api }
 }
