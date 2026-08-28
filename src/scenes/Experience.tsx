@@ -5,7 +5,11 @@ import * as THREE from 'three'
 import { useGameStore } from '../state/useGameStore'
 import { RestorableObject } from './RestorableObject'
 
-const OBJECT_TARGET: [number, number, number] = [0, 0.5, 0]
+// Un poco más abajo que el centro geométrico del cuerpo: el objeto tiene
+// más "peso" (base + cuello + tapa) debajo/encima del ecuador de la
+// esfera que a los costados, así que centrar el target en la esfera sola
+// dejaba la base fuera de cuadro al hacer zoom máximo.
+const OBJECT_TARGET: [number, number, number] = [0, 0.35, 0]
 
 export function Experience() {
   const objectKey = useGameStore((state) => state.objectKey)
@@ -74,7 +78,11 @@ export function Experience() {
       <OrbitControls
         target={OBJECT_TARGET}
         enablePan={false}
-        minDistance={1.8}
+        // 1.8 dejaba acercarse tanto que la base quedaba fuera de cámara
+        // (el objeto es más alto que ancho y el target no puede quedar
+        // perfectamente centrado en todo, solo en el cuerpo). 2.6 asegura
+        // que el objeto entero entre en cuadro en cualquier ángulo permitido.
+        minDistance={2.6}
         maxDistance={4.5}
         minPolarAngle={0.5}
         maxPolarAngle={Math.PI / 2 - 0.05}
