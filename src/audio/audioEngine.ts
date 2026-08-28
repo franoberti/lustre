@@ -12,10 +12,12 @@ let masterGain: GainNode | null = null
 let noiseBuffer: AudioBuffer | null = null
 let muted = false
 
-let scrubSource: AudioBufferSourceNode | null = null
-let scrubFilter: BiquadFilterNode | null = null
-let scrubGain: GainNode | null = null
-let scrubLfo: OscillatorNode | null = null
+let lastDabTime = -Infinity
+// Piso entre pinceladas sonoras: aunque el trazo interpole muchas estampas
+// visuales por evento de puntero (para que no queden huecos), el oído no
+// necesita un sonido por cada una — con esto suenan como pinceladas
+// sueltas y parejas, no un traqueteo.
+const MIN_DAB_INTERVAL = 0.08
 
 function ensureContext(): AudioContext {
   if (!audioContext) {
@@ -93,60 +95,38 @@ export function playRestoredChime() {
   })
 }
 
-export function startScrubbing() {
+// Un soplido corto y suave por cada pincelada real (llamado desde
+// stampAt en useCleaningMask, sincronizado con la estampa visual) — nada
+// de loop de fondo. El piso de MIN_DAB_INTERVAL absorbe el exceso de
+// llamadas cuando un trazo rápido interpola varias estampas seguidas.
+export function playBrushDab() {
   const ctx = ensureContext()
-  if (!masterGain || scrubSource) return
+  if (!masterGain) return
+  if (ctx.currentTime - lastDabTime < MIN_DAB_INTERVAL) return
+  lastDabTime = ctx.currentTime
 
-  scrubSource = ctx.createBufferSource()
-  scrubSource.buffer = getNoiseBuffer(ctx)
-  scrubSource.loop = true
+  const buffer = getNoiseBuffer(ctx)
+  const duration = 0.1 + Math.random() * 0.07
+  const offset = Math.random() * Math.max(0, buffer.duration - duration - 0.05)
 
-  scrubFilter = ctx.createBiquadFilter()
-  scrubFilter.type = 'bandpass'
-  scrubFilter.frequency.value = 1200
-  scrubFilter.Q.value = 0.7
+  const source = ctx.createBufferSource()
+  source.buffer = buffer
 
-  // LFO lento variando la frecuencia del filtro: rompe el tono estático
-  // del loop de ruido, se siente más como un frotado irregular a mano.
-  scrubLfo = ctx.createOscillator()
-  scrubLfo.frequency.value = 5 + Math.random() * 3
-  const lfoGain = ctx.createGain()
-  lfoGain.gain.value = 300
-  scrubLfo.connect(lfoGain)
-  lfoGain.connect(scrubFilter.frequency)
+  const filter = ctx.createBiquadFilter()
+  filter.type = 'lowpass'
+  filter.frequency.value = 450 + Math.random() * 450
+  filter.Q.value = 0.4
 
-  scrubGain = ctx.createGain()
-  scrubGain.gain.setValueAtTime(0.0001, ctx.currentTime)
-  scrubGain.gain.exponentialRampToValueAtTime(0.16, ctx.currentTime + 0.06)
+  const gain = ctx.createGain()
+  const now = ctx.currentTime
+  const peak = 0.12 + Math.random() * 0.05
+  gain.gain.setValueAtTime(0.0001, now)
+  gain.gain.exponentialRampToValueAtTime(peak, now + 0.025)
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration)
 
-  scrubSource.connect(scrubFilter)
-  scrubFilter.connect(scrubGain)
-  scrubGain.connect(masterGain)
-
-  scrubSource.start()
-  scrubLfo.start()
-}
-
-export function stopScrubbing() {
-  if (!scrubSource || !scrubGain || !audioContext) return
-  const ctx = audioContext
-  const source = scrubSource
-  const lfo = scrubLfo
-  const gain = scrubGain
-
-  gain.gain.cancelScheduledValues(ctx.currentTime)
-  gain.gain.setValueAtTime(gain.gain.value, ctx.currentTime)
-  gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.1)
-
-  window.setTimeout(() => {
-    source.stop()
-    source.disconnect()
-    lfo?.stop()
-    lfo?.disconnect()
-  }, 150)
-
-  scrubSource = null
-  scrubFilter = null
-  scrubGain = null
-  scrubLfo = null
+  source.connect(filter)
+  filter.connect(gain)
+  gain.connect(masterGain)
+  source.start(now, offset, duration + 0.05)
+  source.stop(now + duration + 0.1)
 }

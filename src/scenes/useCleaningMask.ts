@@ -1,5 +1,6 @@
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
+import { playBrushDab } from '../audio/audioEngine'
 
 const MASK_SIZE = 384
 // Más chico que antes: un pincel más fino obliga a pasar el paño de
@@ -155,6 +156,7 @@ export function useCleaningMask(onProgress: (value: number) => void) {
       ctx.scale(jitter * stretch, jitter * 0.8)
       ctx.drawImage(dabStamp, -DAB_SIZE / 2, -DAB_SIZE / 2)
       ctx.restore()
+      playBrushDab()
     }
 
     const beginStroke = (u: number, v: number) => {
