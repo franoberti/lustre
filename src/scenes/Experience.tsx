@@ -1,10 +1,14 @@
 import { OrbitControls } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
+import * as THREE from 'three'
+import { useGameStore } from '../state/useGameStore'
 import { RestorableObject } from './RestorableObject'
 
 const OBJECT_TARGET: [number, number, number] = [0, 0.5, 0]
 
 export function Experience() {
+  const objectKey = useGameStore((state) => state.objectKey)
+
   return (
     <Canvas
       shadows
@@ -23,13 +27,15 @@ export function Experience() {
       />
       <pointLight position={[-2, 1, -1.5]} intensity={0.35} color="#ffb37a" />
 
-      <RestorableObject />
+      <RestorableObject key={objectKey} />
 
       <mesh receiveShadow position={[0, -0.85, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[3, 48]} />
         <meshStandardMaterial color="#3a2f28" roughness={0.9} />
       </mesh>
 
+      {/* Click izquierdo queda libre para la herramienta de limpieza;
+          la cámara orbita con click derecho o con gesto táctil. */}
       <OrbitControls
         target={OBJECT_TARGET}
         enablePan={false}
@@ -37,6 +43,10 @@ export function Experience() {
         maxDistance={4.5}
         minPolarAngle={0.5}
         maxPolarAngle={Math.PI / 2 - 0.05}
+        mouseButtons={{
+          MIDDLE: THREE.MOUSE.DOLLY,
+          RIGHT: THREE.MOUSE.ROTATE,
+        }}
       />
     </Canvas>
   )
