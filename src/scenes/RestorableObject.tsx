@@ -112,15 +112,21 @@ export function RestorableObject() {
         />
       </mesh>
 
-      {/* Base */}
+      {/* Base — el radio de arriba tiene que cubrir el radio real de la
+          esfera a esa altura (y=0.125, radio≈0.468) o queda un hueco
+          visible entre la base y el cuerpo; antes no se notaba porque la
+          cámara no dejaba mirar desde abajo, pero ahora que se puede
+          panear libremente, se ve. */}
       <mesh castShadow receiveShadow position={[0, 0.05, 0]}>
-        <cylinderGeometry args={[0.35, 0.45, 0.15, 32]} />
+        <cylinderGeometry args={[0.48, 0.58, 0.15, 32]} />
         <meshStandardMaterial color={TRIM_COLOR} roughness={0.7} metalness={0.1} />
       </mesh>
 
-      {/* Cuello */}
+      {/* Cuello — mismo ajuste que la base: el radio de abajo tiene que
+          cubrir el radio real de la esfera a esa altura (y=0.96,
+          radio≈0.385) para no dejar un hueco visible con el cuerpo. */}
       <mesh castShadow receiveShadow position={[0, 1.05, 0]}>
-        <cylinderGeometry args={[0.22, 0.28, 0.18, 32]} />
+        <cylinderGeometry args={[0.34, 0.4, 0.18, 32]} />
         <meshStandardMaterial color={TRIM_COLOR} roughness={0.7} metalness={0.1} />
       </mesh>
 
