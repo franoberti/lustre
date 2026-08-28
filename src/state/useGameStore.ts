@@ -3,7 +3,11 @@ import { playRestoredChime, setMuted as setAudioMuted, stopBrushSound } from '..
 
 export type GameScreen = 'start' | 'playing' | 'restored'
 
-const RESTORED_THRESHOLD = 0.95
+// 0.99 y no 1.0: deja un margen mínimo por si quedan huecos de un par de
+// píxeles imposibles de acertar a pixel-perfecto con un pincel orgánico,
+// pero ya no tolera un parche sucio visible (antes era 0.95 = hasta 5%
+// de la franja alcanzable podía seguir sucia y ya se marcaba "listo").
+const RESTORED_THRESHOLD = 0.99
 
 interface GameState {
   screen: GameScreen
