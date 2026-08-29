@@ -19,7 +19,10 @@ export function ProgressHud() {
       exit={{ opacity: 0, y: -12 }}
       transition={{ duration: 0.35 }}
     >
-      <div className="flex w-64 flex-col items-center gap-2 rounded-full bg-ember-950/50 px-5 py-3 backdrop-blur-sm">
+      {/* w-56 en mobile, no w-64: a 256px de ancho la cápsula centrada roza
+          o pisa el botón de mute (top-4 right-4, 44px) en pantallas de
+          ~360-375px, el ancho más común de Android/iPhone. */}
+      <div className="flex w-56 flex-col items-center gap-2 rounded-full bg-ember-950/50 px-5 py-3 backdrop-blur-sm sm:w-64">
         <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
           <motion.div
             className="h-full rounded-full bg-ember-400"
